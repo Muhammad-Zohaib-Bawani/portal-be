@@ -12,14 +12,15 @@ const app = express();
 app.use(cors()); // Allow all origins for now
 app.use(express.json()); // Body parser
 
-// Logging if development
-if (process.env.NODE_ENV === 'development') {
-  // Simple console logger
-  app.use((req, res, next) => {
-    console.log(`${req.method} ${req.url}`);
-    next();
+// Default route for health check
+app.get('/', (req, res) => {
+  res.status(200).json({
+    status: 'success',
+    message: '🚀 Welcome to Portal Backend API',
+    version: '1.0.0',
+    documentation: '/api/auth'
   });
-}
+});
 
 // Routes
 app.use('/api/auth', authRoutes);
