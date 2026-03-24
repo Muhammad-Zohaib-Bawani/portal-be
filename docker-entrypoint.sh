@@ -4,7 +4,10 @@ set -e
 echo "🚀 Running database migrations..."
 
 # Run migrations with proper error handling
-if ! npx sequelize-cli db:migrate; then
+if ! npx sequelize-cli db:migrate \
+  --config src/config/config.js \
+  --migrations-path src/migrations \
+  --models-path src/models; then
   echo "❌ Migration failed. Exiting..."
   exit 1
 fi

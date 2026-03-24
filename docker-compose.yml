@@ -1,27 +1,8 @@
-version: '3.8'
-
 services:
-  # The Node.js Application
-  app:
-    build: .
-    container_name: portal_backend
-    ports:
-      - "5000:5000"
-    volumes:
-      - .:/app
-      - /app/node_modules
-    environment:
-      - NODE_ENV=development
-      - PORT=5000
-      - DATABASE_URL=postgres://postgres:postgres@db:5432/portal_db
-      - JWT_SECRET=your_docker_secret_key_12345
-    depends_on:
-      - db
-
-  # Local PostgreSQL Database
+  # Database Service
   db:
     image: postgres:15-alpine
-    container_name: portal_postgres
+    container_name: portal_db
     restart: always
     environment:
       POSTGRES_USER: postgres
@@ -30,20 +11,36 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - portal_db_data:/var/lib/postgresql/data
 
-  # Database GUI (pgAdmin)
+  # Backend API Service
+  api:
+    build: .
+    container_name: portal_api
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=development
+      - PORT=5000
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/portal_db
+      - JWT_SECRET=5d2f4e5b8a5f1ec9db8e3a28bcb7851d2b9f5a1d657f3072381a3dffbbd2b5e0
+      - JWT_EXPIRES_IN=7d
+    depends_on:
+      - db
+
+  # PGAdmin for Database Management
   pgadmin:
     image: dpage/pgadmin4
     container_name: portal_pgadmin
     restart: always
-    environment:
-      PGADMIN_DEFAULT_EMAIL: admin@admin.com
-      PGADMIN_DEFAULT_PASSWORD: admin
     ports:
       - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@portal.com
+      PGADMIN_DEFAULT_PASSWORD: admin
     depends_on:
       - db
 
 volumes:
-  postgres_data:
+  portal_db_data:
